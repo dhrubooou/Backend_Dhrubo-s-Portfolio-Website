@@ -33,6 +33,14 @@ const requireDb = (req, res, next) =>
     ? next()
     : res.status(503).json({ success: false, message: "Database is not connected." });
 
+router.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    database: isDbConnected() ? "connected" : "not connected",
+    adminConfigured: Boolean(process.env.ADMIN_PASSWORD && process.env.JWT_SECRET),
+  });
+});
+
 router.get("/api/content", async (req, res, next) => {
   try {
     if (!isDbConnected()) return res.json({ success: true, content: {} });
