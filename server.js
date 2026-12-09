@@ -3,9 +3,12 @@ import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import emailRoutes from "./routes/emailRoutes.js";
+import contentRoutes from "./routes/contentRoutes.js";
+import { connectDb } from "./config/db.js";
 import transporter from "./config/smtp.js";
 
 dotenv.config();
+connectDb();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -46,12 +49,12 @@ app.use(
       return callback(new Error(msg), false);
     },
     credentials: true,
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Server health check route
@@ -61,6 +64,7 @@ app.get("/", (req, res) => {
 
 // Load modular router
 app.use(emailRoutes);
+app.use(contentRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
